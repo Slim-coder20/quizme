@@ -2,7 +2,7 @@
 
 Quizme est une application de quiz dont les questions sont **générées par une IA** (Google Gemini) à partir d'un texte de leçon. L'utilisateur colle une leçon, choisit un nombre de questions, et l'API renvoie un quiz à choix multiples (4 options, une seule bonne réponse).
 
-> **État du projet :** le backend est en cours de construction. L'API Express démarre et expose une route de santé, l'appel à l'IA est validé dans des scripts d'essai et un premier service (`ai.service.ts`) existe. Aucune route de l'API n'appelle encore l'IA, et il n'y a pas encore de frontend. Voir [Feuille de route](#feuille-de-route).
+> **État du projet :** le backend est en cours de construction. L'API Express démarre et expose une route de santé, l'appel à l'IA est validé dans des scripts d'essai et un premier service (`ai.service.ts`) existe. Aucune route de l'API n'appelle encore l'IA, et le frontend (React) n'est pas encore créé. Voir [Feuille de route](#feuille-de-route).
 
 ## Technologies utilisées
 
@@ -10,7 +10,8 @@ Quizme est une application de quiz dont les questions sont **générées par une
 |---|---|---|
 | Langage | **TypeScript** (mode strict) | Typage du code. Node exécute directement les fichiers `.ts` : `tsc` sert seulement à vérifier (`noEmit`). |
 | Runtime | **Node.js** (24 ou plus), modules ES | Exécution du serveur et des scripts. |
-| Serveur HTTP | **Express 5** + **CORS** | API REST consommée par le futur frontend. |
+| Serveur HTTP | **Express 5** + **CORS** | API REST consommée par le frontend React. |
+| Frontend (prévu) | **React** + **Vite** | Interface : saisie de la leçon, affichage et passage du quiz. Vite sert de serveur de développement et d'outil de build. |
 | IA | **Google Gemini** via le **Vercel AI SDK** (`ai` + `@ai-sdk/google`) | Génération du texte du quiz (`generateText`). |
 | Validation | **Zod 4** | Vérification des données reçues (corps des requêtes) et, à terme, de la réponse de l'IA. |
 | Configuration | **dotenv** | Chargement des variables d'environnement depuis `.env`. |
@@ -18,11 +19,12 @@ Quizme est une application de quiz dont les questions sont **générées par une
 
 ## Architecture
 
-Le dépôt contient pour l'instant un seul module, `backend/`. L'architecture est en couches : chaque dossier a une responsabilité unique.
+Le dépôt est organisé en deux parties : `backend/` (API Express, existant) et `frontend/` (application React avec Vite, prévue). Côté backend, l'architecture est en couches : chaque dossier a une responsabilité unique.
 
 ```
 quizme/
 ├── README.md
+├── frontend/                     # (prévu) application React + Vite qui consomme l'API
 └── backend/
     ├── .env                      # secrets et réglages (non versionné)
     ├── package.json
@@ -48,11 +50,11 @@ quizme/
 ### Flux d'une requête (cible)
 
 ```
-Client ──► Express (app.ts) ──► route ──► validateBody(schéma Zod) ──► service IA ──► Gemini
+Client (React) ──► Express (app.ts) ──► route ──► validateBody(schéma Zod) ──► service IA ──► Gemini
                                                 │                          │
                                        400 si invalide              texte du quiz
                                                                            │
-Client ◄──────────────── successResponse / errorResponse ◄─────────────────┘
+Client ◄───────────── successResponse / errorResponse ◄─────────────────┘
 ```
 
 ### Rôle de chaque couche
@@ -124,7 +126,7 @@ Le dossier [`backend/doc/`](backend/doc/README.md) détaille l'intégration de l
 - [ ] Route `POST /api/quiz` : validation, appel au service, réponse
 - [ ] Codes HTTP corrects dans `errorResponse` (400 pour les données invalides) et messages d'erreur sans détails internes
 - [ ] Limites de coût : nombre maximal de questions, limitation du débit
-- [ ] Frontend
+- [ ] Frontend React (Vite) : formulaire de leçon, appel à `POST /api/quiz`, affichage et correction du quiz
 
 ## Sécurité
 
